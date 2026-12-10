@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Biblioteca de modelos</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="miolo topo-linha">
+      <h1 id="nome">Biblioteca de modelos</h1>
+      <button id="sair" class="botao-topo" type="button" hidden>Sair</button>
+    </div>
+  </header>
+
+  <div id="faixa" class="faixa" role="alert" hidden></div>
+
+  <main class="miolo">
+    <noscript><p class="cartao">Este programa precisa do JavaScript ligado no navegador.</p></noscript>
+
+    <!-- Aparece quando falta algo no config.js -->
+    <section id="tela-aviso" class="cartao" hidden>
+      <h2 id="aviso-titulo"></h2>
+      <p id="aviso-texto"></p>
+      <ol id="aviso-passos"></ol>
+    </section>
+
+    <!-- Entrada -->
+    <section id="tela-entrada" class="cartao" hidden>
+      <h2>Entrar</h2>
+      <p>Só a equipe tem acesso. Use o e-mail e a senha cadastrados no Supabase.</p>
+      <form id="form-entrada">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="senha">Senha</label>
+        <input id="senha" type="password" autocomplete="current-password" required>
+        <p id="erro-entrada" class="erro" role="alert" hidden></p>
+        <button class="botao" type="submit">Entrar</button>
+      </form>
+    </section>
+
+    <!-- Biblioteca -->
+    <section id="tela-lista" hidden>
+      <div class="barra">
+        <div class="campo-busca">
+          <label for="busca">Buscar modelo</label>
+          <input id="busca" type="search" placeholder="Título, área, tipo..." autocomplete="off">
+        </div>
+        <div class="campo-tipo">
+          <label for="filtro-tipo">Tipo de peça</label>
+          <select id="filtro-tipo"></select>
+        </div>
+        <button id="novo" class="botao" type="button">Cadastrar modelo</button>
+      </div>
+
+      <div id="abas" class="abas" role="group" aria-label="Filtrar por área"></div>
+      <div class="folha">
+        <p id="contagem" class="contagem" role="status"></p>
+        <p id="erro-lista" class="erro" role="alert" hidden></p>
+        <ul id="lista" class="lista"></ul>
+        <div id="vazio" class="vazio" hidden>
+          <p id="vazio-texto"></p>
+          <button id="vazio-botao" class="botao-simples" type="button"></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Cadastro e correção -->
+  <dialog id="janela" aria-labelledby="janela-titulo">
+    <form id="form-modelo" novalidate>
+      <h2 id="janela-titulo">Cadastrar modelo</h2>
+      <p class="cuidado">Não escreva nome de cliente, número de processo nem dado pessoal.</p>
+      <label for="titulo">Título</label>
+      <input id="titulo" type="text" maxlength="200" placeholder="Ex.: Inicial de cobrança de aluguel" autocomplete="off">
+      <div class="dupla">
+        <div>
+          <label for="area">Área</label>
+          <select id="area"></select>
+        </div>
+        <div>
+          <label for="tipo">Tipo de peça</label>
+          <select id="tipo"></select>
+        </div>
+      </div>
+      <label for="link">Link do arquivo</label>
+      <input id="link" type="url" inputmode="url" placeholder="https://" autocomplete="off" aria-describedby="link-dica">
+      <p id="link-dica" class="dica">O link do Drive ou do OneDrive. Quem pode abrir o arquivo continua sendo decidido lá.</p>
+      <div id="extras"></div>
+      <p id="erro-modelo" class="erro" role="alert" hidden></p>
+      <div class="acoes">
+        <button id="cancelar" class="botao-simples" type="button">Cancelar</button>
+        <button id="salvar" class="botao" type="submit">Salvar modelo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="recado" class="recado" role="status" hidden></div>
+
+  <script src="supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
