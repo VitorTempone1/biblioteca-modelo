@@ -73,7 +73,7 @@ Troque o que está entre colchetes.
 > No `config.js`, troque a lista de áreas por: [ÁREA 1, ÁREA 2, ÁREA 3]. Em tipos, deixe: Petição inicial, Contestação, Recurso, Contrato e [OUTRO]. Não altere mais nada. Responda em duas linhas.
 
 **Pedido 3, um campo novo**
-> Quero um campo novo no cadastro, chamado [FUNDAMENTO LEGAL], de texto e opcional. Inclua-o nos campos extras do `config.js` e escreva no `campo-novo.sql` o comando que cria a coluna, sem apagar nada do que existe. Não rode o comando: eu colo no Supabase. Explique em três linhas o que muda na tela e o que muda no banco.
+> Quero um campo novo no cadastro, chamado [FUNDAMENTO LEGAL], de texto e opcional. Nos campos extras do `config.js` e no `campo-novo.sql` já existe um exemplo, `fundamento`: troque o exemplo pelo meu campo nos dois arquivos. Não altere mais nada e não rode o comando: eu colo no Supabase. Explique em três linhas o que muda na tela e o que muda no banco.
 
 Para ver como ficou antes de publicar, abra `index.html` com duplo clique.
 
