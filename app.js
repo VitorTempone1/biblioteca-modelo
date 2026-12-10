@@ -133,8 +133,8 @@
     if (!endereco || !chave) {
       var falta = !endereco && !chave ? "o endereço e a chave" : !endereco ? "o endereço" : "a chave publishable";
       parar("Falta preencher o config.js", "A página está no ar. Para funcionar, ela ainda precisa saber onde fica o banco: falta " + falta + ".", [
-        "No Supabase, abra o seu projeto e clique em Connect.",
-        "Copie o endereço do projeto (termina em .supabase.co) e a chave publishable (começa com sb_publishable_).",
+        "No Supabase, abra a página inicial do seu projeto e clique em Copy, ao lado do endereço.",
+        "Copie o Project URL (termina em .supabase.co) e a Publishable key (começa com sb_publishable_).",
         "No GitHub, abra o config.js, clique no lápis e cole cada um entre as aspas.",
         "Clique em Commit changes, espere um minuto e recarregue esta página.",
       ]);
@@ -173,7 +173,7 @@
     var codigo = erro && (erro.code || "");
     var texto = (erro && erro.message) || "";
     if (codigo === "invalid_credentials") return "E-mail ou senha não conferem.";
-    if (codigo === "email_not_confirmed") return "Este e-mail ainda não foi confirmado. No Supabase, apague o usuário e crie de novo com “Auto Confirm User” marcado.";
+    if (codigo === "email_not_confirmed") return "Este e-mail ainda não foi confirmado. No Supabase, apague o usuário e crie de novo com “Auto confirm user?” marcado.";
     if (codigo === "user_banned") return "Este acesso está bloqueado.";
     if (/rate_limit/.test(codigo)) return "Muitas tentativas seguidas. Espere um minuto e tente de novo.";
     if (codigo === "PGRST205" || codigo === "42P01") return "A tabela ainda não existe no banco. Cole o banco.sql no SQL Editor do Supabase e clique em Run.";

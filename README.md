@@ -17,13 +17,13 @@ Os botões estão em inglês, como aparecem na tela. Se algum nome tiver mudado,
 ### 1. Criar o banco (minutos 0 a 4)
 1. No Supabase, clique em **New project**. Confira que a organização mostra **Free**.
 2. Nome: `biblioteca`.
-3. Gere a senha do banco e guarde-a. Ela não é a senha de entrar no programa.
-4. Em região, escolha **South America (São Paulo)**.
+3. Clique em **Generate a password** e guarde a senha do banco. Ela não é a senha de entrar no programa.
+4. Em **Region**, clique em **Need a specific region?**, role a lista e escolha **South America (São Paulo)**.
 5. Clique em **Create new project** e siga adiante enquanto ele é preparado.
 
 ### 2. Copiar o programa para a sua conta (4 a 7)
 1. Nesta página do GitHub, clique em **Use this template** e em **Create a new repository**.
-2. Dono: a sua conta. Nome: `biblioteca`. Marque **Private**.
+2. Dono: a sua conta. Nome: `biblioteca`. Em **Choose visibility**, troque **Public** por **Private**.
 3. Clique em **Create repository**.
 
 ### 3. Criar a tabela (7 a 11)
@@ -33,16 +33,16 @@ Os botões estão em inglês, como aparecem na tela. Se algum nome tiver mudado,
 
 ### 4. Criar o seu acesso e fechar a porta (11 a 15)
 1. No Supabase, abra **Authentication**, **Users**, **Add user**, **Create new user**.
-2. Escreva seu e-mail e uma senha forte, marque **Auto Confirm User** e crie.
-3. Em **Authentication**, abra **Sign In / Providers**, desligue **Allow new users to sign up** e salve.
+2. Escreva seu e-mail e uma senha forte, deixe **Auto confirm user?** marcado e clique em **Create user**.
+3. Em **Authentication**, abra **Sign In / Providers**, desligue **Allow new users to sign up** e clique em **Save changes**.
 
 O item 3 é o que impede um estranho de criar conta. Enquanto ele não for feito, o programa mostra uma faixa vermelha.
 
 ### 5. Ligar a tela ao banco (15 a 20)
-1. No Supabase, clique em **Connect**, no alto da página do projeto.
-2. Copie o endereço do projeto (termina em `.supabase.co`) e a chave **publishable** (começa com `sb_publishable_`).
-3. No GitHub, abra `config.js`, clique no lápis e cole cada um entre as aspas, no lugar de `COLE_AQUI`.
-4. Clique em **Commit changes** e confirme, direto na `main`.
+1. No Supabase, volte à página inicial do projeto (a casinha, no alto à esquerda). Ao lado do endereço, clique em **Copy**: ali estão **Project URL** (o endereço) e **Publishable key** (a chave).
+2. No GitHub, abra `config.js` e clique no lápis.
+3. Dê dois cliques em `COLE_AQUI_O_ENDERECO` e cole o endereço. Faça o mesmo com a chave em `COLE_AQUI_A_CHAVE_PUBLISHABLE`. As aspas ficam.
+4. Clique em **Commit changes...** e, na janela que abre, em **Commit changes**.
 
 A chave publishable pode ficar na página. A que começa com `sb_secret_`, nunca.
 

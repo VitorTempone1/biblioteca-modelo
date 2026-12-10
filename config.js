@@ -8,7 +8,7 @@
 
 window.BIBLIOTECA = {
 
-  // 1. LIGAÇÃO COM O BANCO (no Supabase, botão "Connect")
+  // 1. LIGAÇÃO COM O BANCO (no Supabase, página inicial do projeto, botão "Copy")
   // O endereço termina em .supabase.co e a chave começa com sb_publishable_
   endereco: "COLE_AQUI_O_ENDERECO",
   chave: "COLE_AQUI_A_CHAVE_PUBLISHABLE",
