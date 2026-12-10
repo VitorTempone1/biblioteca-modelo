@@ -8,7 +8,7 @@ São três peças: o **GitHub** guarda os arquivos do programa, o **Supabase** g
 
 ## Antes de começar
 
-Tenha as três contas criadas e abertas no mesmo navegador: [GitHub](https://github.com), [Supabase](https://supabase.com) e [Vercel](https://vercel.com). Nas duas últimas, entre com a conta do GitHub. Escolha sempre o plano grátis.
+Deixe o celular à mão, se você usa verificação em duas etapas. Tenha as três contas criadas e abertas no mesmo navegador: [GitHub](https://github.com), [Supabase](https://supabase.com) e [Vercel](https://vercel.com). Nas duas últimas, entre com a conta do GitHub. Escolha sempre o plano grátis.
 
 Os botões estão em inglês, como aparecem na tela. Se algum nome tiver mudado, procure o mais parecido.
 
@@ -49,8 +49,8 @@ A chave publishable pode ficar na página. A que começa com `sb_secret_`, nunca
 ### 6. Publicar (20 a 27)
 1. Na Vercel, clique em **Add New** e em **Project**.
 2. Autorize o GitHub para o repositório `biblioteca` e clique em **Import**.
-3. Não mude nada (o tipo é **Other**) e clique em **Deploy**.
-4. No painel do projeto, abra o endereço que aparece em **Domains**. É esse que você usa e compartilha.
+3. Não mude nada (em **Application Preset** aparece **Other**) e clique em **Deploy**. Se a Vercel pedir um código, é o da sua verificação em duas etapas.
+4. Em **Deployed to Production**, clique em **Continue to Project** e abra o endereço que aparece em **Domains**. É esse que você usa e compartilha.
 5. Entre com o e-mail e a senha do passo 4 e cadastre o primeiro modelo.
 
 **Marco 1: o programa está no ar.**
@@ -79,7 +79,7 @@ Para ver como ficou antes de publicar, abra `index.html` com duplo clique.
 
 ### 9. Publicar a mudança (40 a 45)
 1. **Primeiro o banco:** abra `campo-novo.sql` no Bloco de Notas ou no TextEdit, copie tudo, cole no **SQL Editor** do Supabase e clique em **Run**.
-2. **Depois a tela:** no GitHub, clique em **Add file**, **Upload files**, arraste **só o arquivo** `config.js` e clique em **Commit changes**.
+2. **Depois a tela:** no GitHub, clique em **Add file**, **Upload files**, arraste **só o arquivo** `config.js` (ou use **choose your files**) e clique em **Commit changes**. Ele substitui o antigo, e a Vercel publica sozinha.
 3. Espere cerca de um minuto, recarregue a página e cadastre um modelo com o campo novo.
 4. Abra o endereço no celular.
 
