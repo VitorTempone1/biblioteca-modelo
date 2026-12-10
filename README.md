@@ -1,8 +1,8 @@
 # Biblioteca de modelos de peça
 
-Um programa pequeno para a equipe do escritório achar os próprios modelos: título, área, tipo e o link do arquivo. Com login, busca e filtro. Os arquivos continuam no seu Drive ou OneDrive; aqui fica só o link.
+Um programa pequeno para a equipe do escritório achar os próprios modelos: título, área, tipo e o arquivo. Com login, busca e filtro. O arquivo pode ser enviado do computador (Word, PDF ou ODT, até 10 MB) ou continuar no seu Drive ou OneDrive, e aqui fica só o link.
 
-**Nunca cadastre nome de cliente, número de processo ou dado pessoal.**
+**Nunca cadastre nome de cliente, número de processo ou dado pessoal, e só envie modelo em branco.**
 
 São três peças: o **GitHub** guarda os arquivos do programa, o **Supabase** guarda os dados e confere quem entra, a **Vercel** põe a página no ar.
 
@@ -26,7 +26,7 @@ Os botões estão em inglês, como aparecem na tela. Se algum nome tiver mudado,
 2. Dono: a sua conta. Nome: `biblioteca`. Em **Choose visibility**, troque **Public** por **Private**.
 3. Clique em **Create repository**.
 
-### 3. Criar a tabela (7 a 11)
+### 3. Criar a tabela e o lugar dos arquivos (7 a 11)
 1. No **seu** repositório, abra `banco.sql` e clique no botão de copiar.
 2. No Supabase, abra **SQL Editor**, cole e clique em **Run**.
 3. Deve aparecer uma mensagem de sucesso, e a tabela `modelos` em **Table Editor**. Rodar de novo não apaga nada.
@@ -51,7 +51,7 @@ A chave publishable pode ficar na página. A que começa com `sb_secret_`, nunca
 2. Autorize o GitHub para o repositório `biblioteca` e clique em **Import**.
 3. Não mude nada (em **Application Preset** aparece **Other**) e clique em **Deploy**. Se a Vercel pedir um código, é o da sua verificação em duas etapas.
 4. Em **Deployed to Production**, clique em **Continue to Project** e abra o endereço que aparece em **Domains**. É esse que você usa e compartilha.
-5. Entre com o e-mail e a senha do passo 4 e cadastre o primeiro modelo.
+5. Entre com o e-mail e a senha do passo 4 e cadastre o primeiro modelo, enviando um Word em branco do computador ou colando um link.
 
 **Marco 1: o programa está no ar.**
 
@@ -98,7 +98,7 @@ No GitHub, abra `config.js`, clique no lápis e mude o que está entre aspas; os
 | Faixa vermelha, "Cadastro aberto" | Refaça o item 3 do passo 4, salve e recarregue. |
 | "Pare: essa é a chave secreta" | Apague essa chave no Supabase, em **Settings**, **API Keys**. Depois cole a publishable. |
 | "E-mail ou senha não conferem" | Use a senha do passo 4, não a do banco. Se preciso, apague o usuário no painel e crie outro. |
-| "A tabela ainda não existe" ou "O banco não deu permissão" | Rode o `banco.sql` inteiro outra vez. |
+| "A tabela ainda não existe", "não tem lugar para arquivos" ou "não deu permissão" | Rode o `banco.sql` inteiro outra vez. |
 | "O banco ainda não tem um dos campos extras" | Rode o `campo-novo.sql`. |
 | A Vercel não mostra o repositório | Clique em **Adjust GitHub App Permissions**, inclua `biblioteca` e salve. |
 | O celular pede login da Vercel | Use o endereço de **Domains**. |
@@ -107,6 +107,6 @@ No GitHub, abra `config.js`, clique no lápis e mude o que está entre aspas; os
 ## Depois da aula
 
 - **Nova pessoa na equipe:** repita os itens 1 e 2 do passo 4. Todos que entram leem, cadastram e corrigem todos os modelos.
-- **Apagar um modelo:** só pelo painel do Supabase, em **Table Editor**, `modelos`.
+- **Apagar um modelo:** só pelo painel do Supabase, em **Table Editor**, `modelos`. Se ele tinha arquivo enviado, apague também em **Storage**, `modelos`. Arquivo trocado ou de cadastro desistido continua lá até alguém apagar.
 - **Sem uso, o banco dorme:** o Supabase grátis pode pausar o projeto após cerca de uma semana parado. Retome pelo painel. Ele também não serve de cópia de segurança.
 - **Uso no dia a dia:** o plano grátis da Vercel é para uso pessoal e não comercial. Este é um exercício, com modelos de exemplo; antes de adotar no escritório, confira os termos e escolha um plano adequado.

@@ -4,7 +4,14 @@
   "use strict";
 
   var $ = function (id) { return document.getElementById(id); };
-  var COLUNAS_FIXAS = ["id", "titulo", "area", "tipo", "link", "criado_em", "criado_por"];
+  var COLUNAS_FIXAS = ["id", "titulo", "area", "tipo", "link", "criado_em", "criado_por", "arquivo_nome"];
+  var LIMITE = 10 * 1024 * 1024; // o mesmo limite está no banco.sql
+  var FORMATOS = {
+    pdf: "application/pdf",
+    doc: "application/msword",
+    docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    odt: "application/vnd.oasis.opendocument.text",
+  };
   var config = window.BIBLIOTECA;
   var banco = null;
   var usuario = null;
@@ -13,6 +20,9 @@
   var emEdicao = null;
   var extras = [];
   var relogioRecado = null;
+  var baseArquivos = ""; // endereço interno dos arquivos enviados
+  var enviado = null; // arquivo que já subiu, mas cujo cadastro ainda não foi salvo
+  var ocupado = false;
 
   // ---------- Ajudas ----------
 
@@ -48,6 +58,11 @@
   function linkSeguro(texto) {
     if (!/^https:\/\/\S+$/.test(texto || "")) return false;
     try { return new URL(texto).protocol === "https:"; } catch (e) { return false; }
+  }
+
+  // Nos arquivos enviados, o link guardado é o endereço interno e fechado do Supabase.
+  function caminhoDoArquivo(m) {
+    return m && m.link && m.link.indexOf(baseArquivos) === 0 ? m.link.slice(baseArquivos.length) : "";
   }
 
   function listaDeTextos(valor) {
@@ -177,6 +192,7 @@
     if (codigo === "user_banned") return "Este acesso está bloqueado.";
     if (/rate_limit/.test(codigo)) return "Muitas tentativas seguidas. Espere um minuto e tente de novo.";
     if (codigo === "PGRST205" || codigo === "42P01") return "A tabela ainda não existe no banco. Cole o banco.sql no SQL Editor do Supabase e clique em Run.";
+    if (codigo === "PGRST204" && /arquivo_nome/.test(texto)) return "O banco ainda não tem lugar para arquivos. Cole o banco.sql no SQL Editor do Supabase e clique em Run.";
     if (codigo === "PGRST204" || codigo === "42703") return "O banco ainda não tem um dos campos extras do config.js. Cole o campo-novo.sql no SQL Editor do Supabase, clique em Run e tente de novo.";
     if (codigo === "42501") return "O banco não deu permissão. Cole o banco.sql no SQL Editor do Supabase, clique em Run e tente de novo.";
     if (codigo === "23514" || codigo === "23502") return "O banco recusou o cadastro: confira se tudo foi preenchido e se o link começa com https://.";
@@ -185,6 +201,18 @@
     if (/fetch|network|load failed/i.test(texto)) return "O banco não respondeu. Confira a internet. Se a biblioteca ficou dias sem uso, o Supabase pode ter pausado o projeto: abra o painel e retome.";
     console.error(erro);
     return "Algo não funcionou. Recarregue a página e tente de novo." + (codigo ? " (código " + codigo + ")" : "");
+  }
+
+  function explicarEnvio(erro) {
+    var texto = (erro && erro.message) || "";
+    var codigo = String((erro && (erro.statusCode || erro.status)) || "");
+    if (codigo === "413" || /maximum allowed size|too large/i.test(texto)) return "O arquivo passa de 10 MB. Reduza o tamanho ou cole um link.";
+    if (codigo === "415" || /mime type/i.test(texto)) return "Esse tipo de arquivo não é aceito. Envie Word, PDF ou ODT.";
+    if (/bucket not found/i.test(texto)) return "O banco ainda não tem lugar para arquivos. Cole o banco.sql no SQL Editor do Supabase e clique em Run.";
+    if (/row-level security/i.test(texto)) return "O banco não deu permissão para o arquivo. Cole o banco.sql no SQL Editor do Supabase e clique em Run.";
+    if (/jwt|token/i.test(texto)) return "Sua entrada venceu. Clique em Sair e entre de novo.";
+    if (/object not found/i.test(texto)) return "O arquivo não está mais no Supabase. Corrija o modelo e envie de novo.";
+    return explicar(erro);
   }
 
   // ---------- Leitura ----------
@@ -274,7 +302,13 @@
     });
 
     var acoes = criar("div", "modelo-acoes");
-    if (linkSeguro(m.link)) {
+    if (caminhoDoArquivo(m)) {
+      var baixar = criar("button", "botao-simples", "Abrir arquivo");
+      baixar.type = "button";
+      baixar.setAttribute("aria-label", "Abrir arquivo: " + m.titulo);
+      baixar.addEventListener("click", function () { abrirArquivo(m, baixar); });
+      acoes.append(baixar);
+    } else if (linkSeguro(m.link)) {
       var abrir = criar("a", "botao-simples", "Abrir arquivo");
       abrir.href = m.link;
       abrir.target = "_blank";
@@ -291,6 +325,55 @@
     return item;
   }
 
+  // ---------- Arquivos enviados ----------
+
+  // Pede ao Supabase um endereço que vale por um minuto e baixa com o nome original.
+  async function abrirArquivo(m, botao) {
+    botao.disabled = true;
+    mostrarErro("erro-lista", "");
+    var r = await banco.storage.from("modelos").createSignedUrl(caminhoDoArquivo(m), 60);
+    botao.disabled = false;
+    if (r.error) {
+      mostrarErro("erro-lista", explicarEnvio(r.error));
+      $("erro-lista").scrollIntoView({ block: "center" });
+      return;
+    }
+    location.href = r.data.signedUrl + "&download=" + encodeURIComponent(m.arquivo_nome || caminhoDoArquivo(m));
+  }
+
+  function formatoDe(arquivo) {
+    return (arquivo.name.match(/\.([a-z]+)$/i) || ["", ""])[1].toLowerCase();
+  }
+
+  function problemaNoArquivo(arquivo) {
+    if (!FORMATOS.hasOwnProperty(formatoDe(arquivo))) return "Esse tipo de arquivo não é aceito. Envie Word (.doc ou .docx), PDF ou ODT.";
+    if (arquivo.size > LIMITE) return "O arquivo tem " + (arquivo.size / 1048576).toFixed(1).replace(".", ",") + " MB e o limite é 10 MB. Reduza o tamanho ou cole um link.";
+    if (!arquivo.size) return "O arquivo está vazio. Confira se escolheu o certo.";
+    return "";
+  }
+
+  // Guarda com um código único; o nome original fica só no cadastro.
+  async function enviarArquivo(arquivo) {
+    var formato = formatoDe(arquivo);
+    var caminho = crypto.randomUUID() + "." + formato;
+    var r = await banco.storage.from("modelos").upload(caminho, new Blob([arquivo], { type: FORMATOS[formato] }));
+    if (r.error) throw r.error;
+    return { arquivo: arquivo, link: baseArquivos + caminho };
+  }
+
+  function mostrarOrigem() {
+    $("bloco-arquivo").hidden = !$("origem-arquivo").checked;
+    $("bloco-link").hidden = $("origem-arquivo").checked;
+    mostrarErro("erro-modelo", "");
+  }
+
+  function ocupar(texto) {
+    ocupado = !!texto;
+    $("andamento").textContent = texto || "";
+    $("andamento").hidden = !texto;
+    $("form-modelo").querySelectorAll("input, select, button").forEach(function (c) { c.disabled = ocupado; });
+  }
+
   // ---------- Cadastro e correção ----------
 
   function abrirJanela(m) {
@@ -298,7 +381,15 @@
     $("janela-titulo").textContent = m ? "Corrigir modelo" : "Cadastrar modelo";
     $("salvar").textContent = m ? "Salvar correção" : "Salvar modelo";
     $("titulo").value = m ? m.titulo : "";
-    $("link").value = m ? m.link : "";
+    var caminho = caminhoDoArquivo(m);
+    enviado = null;
+    $("arquivo").value = "";
+    $("link").value = m && !caminho ? m.link : "";
+    $("origem-arquivo").checked = !m || !!caminho;
+    $("origem-link").checked = !$("origem-arquivo").checked;
+    $("arquivo-atual").hidden = !caminho;
+    $("arquivo-atual").textContent = caminho ? "Arquivo atual: " + (m.arquivo_nome || "sem nome") + ". Escolha outro só se quiser trocar." : "";
+    mostrarOrigem();
     preencherSelect($("area"), juntar(config.areas, "area"), "Escolha", m ? m.area : areaAtiva);
     preencherSelect($("tipo"), juntar(config.tipos, "tipo"), "Escolha", m ? m.tipo : "");
     extras.forEach(function (c) { $("extra-" + c.coluna).value = (m && m[c.coluna]) || ""; });
@@ -321,26 +412,60 @@
 
   async function salvar(evento) {
     evento.preventDefault();
-    var dados = { titulo: $("titulo").value.trim(), area: $("area").value, tipo: $("tipo").value, link: $("link").value.trim() };
-    var faltando = ["titulo", "area", "tipo", "link"].filter(function (c) { return !dados[c]; })[0];
+    if (ocupado) return;
+    var comArquivo = $("origem-arquivo").checked;
+    var arquivo = comArquivo ? $("arquivo").files[0] : null;
+    var mantem = comArquivo && !arquivo && caminhoDoArquivo(emEdicao);
+    var dados = { titulo: $("titulo").value.trim(), area: $("area").value, tipo: $("tipo").value };
+    if (!comArquivo) dados.link = $("link").value.trim();
+    var faltando = ["titulo", "area", "tipo"].concat(comArquivo ? [] : "link").filter(function (c) { return !dados[c]; })[0];
+    if (!faltando && comArquivo && !arquivo && !mantem) faltando = "arquivo";
     if (faltando) {
-      mostrarErro("erro-modelo", { titulo: "Escreva o título.", area: "Escolha a área.", tipo: "Escolha o tipo de peça.", link: "Cole o link do arquivo." }[faltando]);
+      mostrarErro("erro-modelo", { titulo: "Escreva o título.", area: "Escolha a área.", tipo: "Escolha o tipo de peça.", link: "Cole o link do arquivo.", arquivo: "Escolha o arquivo no seu computador." }[faltando]);
       $(faltando).focus();
       return;
     }
-    if (!linkSeguro(dados.link)) {
+    var problema = arquivo ? problemaNoArquivo(arquivo) : "";
+    if (problema) {
+      mostrarErro("erro-modelo", problema);
+      $("arquivo").focus();
+      return;
+    }
+    if (!comArquivo && !linkSeguro(dados.link)) {
       mostrarErro("erro-modelo", "O link precisa começar com https:// e não ter espaços.");
       $("link").focus();
       return;
     }
     extras.forEach(function (c) { dados[c.coluna] = $("extra-" + c.coluna).value.trim() || null; });
 
-    $("salvar").disabled = true;
     mostrarErro("erro-modelo", "");
+    if (arquivo) {
+      // Se o arquivo já subiu e só o cadastro falhou, não envia outra vez.
+      if (!enviado || enviado.arquivo !== arquivo) {
+        ocupar("Enviando o arquivo... Não feche esta janela.");
+        try {
+          enviado = await enviarArquivo(arquivo);
+        } catch (erro) {
+          ocupar("");
+          mostrarErro("erro-modelo", "O arquivo não foi enviado e nada foi cadastrado. " + explicarEnvio(erro));
+          return;
+        }
+      }
+      dados.link = enviado.link;
+      dados.arquivo_nome = arquivo.name;
+    } else if (!comArquivo && caminhoDoArquivo(emEdicao)) {
+      dados.arquivo_nome = null;
+    }
+
+    ocupar("Salvando...");
     var pedido = emEdicao ? banco.from("modelos").update(dados).eq("id", emEdicao.id) : banco.from("modelos").insert(dados);
     var r = await pedido.select().single();
-    $("salvar").disabled = false;
-    if (r.error) { mostrarErro("erro-modelo", explicar(r.error)); return; }
+    ocupar("");
+    if (r.error) {
+      mostrarErro("erro-modelo", (arquivo ? "O arquivo foi enviado, mas o cadastro não foi salvo. Clique em salvar de novo: ele não será enviado outra vez. " : "") + explicar(r.error));
+      return;
+    }
+    enviado = null;
 
     if (emEdicao) modelos = modelos.map(function (m) { return m.id === r.data.id ? r.data : m; });
     else { modelos = [r.data].concat(modelos); limparFiltros(); }
@@ -390,6 +515,7 @@
   if (!acesso) return;
   extras = lerExtras();
   montarExtras();
+  baseArquivos = acesso.endereco + "/storage/v1/object/authenticated/modelos/";
   banco = window.supabase.createClient(acesso.endereco, acesso.chave);
 
   $("form-entrada").addEventListener("submit", entrar);
@@ -397,6 +523,9 @@
   $("sair").addEventListener("click", function () { banco.auth.signOut({ scope: "local" }); });
   $("novo").addEventListener("click", function () { abrirJanela(null); });
   $("cancelar").addEventListener("click", function () { $("janela").close(); });
+  $("janela").addEventListener("cancel", function (e) { if (ocupado) e.preventDefault(); });
+  $("origem-arquivo").addEventListener("change", mostrarOrigem);
+  $("origem-link").addEventListener("change", mostrarOrigem);
   $("busca").addEventListener("input", desenharLista);
   $("filtro-tipo").addEventListener("change", desenharLista);
   $("vazio-botao").addEventListener("click", function () {

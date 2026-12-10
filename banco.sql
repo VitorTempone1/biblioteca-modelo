@@ -1,4 +1,4 @@
--- BIBLIOTECA DE MODELOS: cria a tabela e as regras de acesso.
+-- BIBLIOTECA DE MODELOS: cria a tabela, o lugar dos arquivos e as regras de acesso.
 -- Copie tudo, cole no SQL Editor do Supabase e clique em Run.
 -- Pode rodar mais de uma vez: nada do que já foi cadastrado se perde.
 
@@ -12,6 +12,9 @@ create table if not exists public.modelos (
   criado_em  timestamptz not null default now(),
   criado_por uuid default auth.uid()
 );
+
+-- Nome original do arquivo enviado do computador (vazio quando é só um link)
+alter table public.modelos add column if not exists arquivo_nome text;
 
 -- 2. Liga a proteção por linha: sem regra que permita, ninguém acessa
 alter table public.modelos enable row level security;
@@ -47,5 +50,37 @@ begin
   end if;
 end $$;
 
--- 5. Avisa o Supabase de que a tabela existe
+-- 5. O lugar dos arquivos enviados: fechado ao público, só Word, PDF e ODT, até 10 MB
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('modelos', 'modelos', false, 10485760, array[
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.oasis.opendocument.text'
+])
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+-- 6. Regras dos arquivos: quem fez login envia e abre. Não há regra para
+--    substituir nem para apagar, então ninguém faz isso pelo site.
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname = 'storage'
+                 and tablename = 'objects' and policyname = 'equipe abre arquivos') then
+    create policy "equipe abre arquivos" on storage.objects
+      for select to authenticated
+      using (bucket_id = 'modelos');
+  end if;
+
+  if not exists (select 1 from pg_policies where schemaname = 'storage'
+                 and tablename = 'objects' and policyname = 'equipe envia arquivos') then
+    create policy "equipe envia arquivos" on storage.objects
+      for insert to authenticated
+      with check (bucket_id = 'modelos' and name ~ '^[0-9a-f-]{36}\.(doc|docx|pdf|odt)$');
+  end if;
+end $$;
+
+-- 7. Avisa o Supabase de que a tabela existe
 notify pgrst, 'reload schema';

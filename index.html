@@ -86,11 +86,28 @@
           <select id="tipo"></select>
         </div>
       </div>
-      <label for="link">Link do arquivo</label>
-      <input id="link" type="url" inputmode="url" placeholder="https://" autocomplete="off" aria-describedby="link-dica">
-      <p id="link-dica" class="dica">O link do Drive ou do OneDrive. Quem pode abrir o arquivo continua sendo decidido lá.</p>
+      <fieldset class="origem">
+        <legend>Arquivo da peça</legend>
+        <div class="origem-opcoes">
+          <label><input type="radio" name="origem" id="origem-arquivo" value="arquivo"> Enviar do computador</label>
+          <label><input type="radio" name="origem" id="origem-link" value="link"> Colar um link</label>
+        </div>
+      </fieldset>
+      <div id="bloco-arquivo">
+        <p class="alerta">Envie só o modelo em branco: sem nome, CPF ou qualquer dado de cliente.</p>
+        <p id="arquivo-atual" class="arquivo-atual" hidden></p>
+        <label for="arquivo">Escolha o arquivo</label>
+        <input id="arquivo" type="file" accept=".doc,.docx,.pdf,.odt" aria-describedby="arquivo-dica">
+        <p id="arquivo-dica" class="dica">Word, PDF ou ODT, até 10 MB. Só quem entra na biblioteca consegue abrir.</p>
+      </div>
+      <div id="bloco-link">
+        <label for="link">Link do arquivo</label>
+        <input id="link" type="url" inputmode="url" placeholder="https://" autocomplete="off" aria-describedby="link-dica">
+        <p id="link-dica" class="dica">O link do Drive ou do OneDrive. Quem pode abrir o arquivo continua sendo decidido lá.</p>
+      </div>
       <div id="extras"></div>
       <p id="erro-modelo" class="erro" role="alert" hidden></p>
+      <p id="andamento" class="andamento" role="status" hidden></p>
       <div class="acoes">
         <button id="cancelar" class="botao-simples" type="button">Cancelar</button>
         <button id="salvar" class="botao" type="submit">Salvar modelo</button>
